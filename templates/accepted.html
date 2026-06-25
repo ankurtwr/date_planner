@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>She Said Yes! 🌹</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .confetti-piece {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFall linear forwards;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+    }
+    .big-heart {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: heartPop 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+    }
+    @keyframes heartPop {
+      0%  { transform: scale(0); }
+      70% { transform: scale(1.2); }
+      100%{ transform: scale(1); }
+    }
+    .accepted-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .accepted-subtitle {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      color: var(--gold);
+      margin-top: 0.5rem;
+    }
+    .continue-btn-wrap {
+      margin-top: 2.5rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="petals-container" id="petals"></div>
+<div class="page-wrapper">
+  <div class="card" style="text-align:center;">
+    <div class="card-top-accent"></div>
+    <span class="big-heart heart-float">❤️</span>
+    <h1 class="accepted-title shine-text">She Said Yes!</h1>
+    <p class="accepted-subtitle">This is going to be wonderful ✨</p>
+    <div class="divider">♡ &nbsp; ♡ &nbsp; ♡</div>
+    <p style="color:var(--text-secondary); font-size:0.9rem; line-height:1.8; font-style:italic; font-family:'Cormorant Garamond', serif; font-size:1.1rem;">
+      Now let's plan something truly special.<br/>
+      Every detail will be just right, just for you.
+    </p>
+    <p class="ornament" style="margin-top:1rem;">✦ &nbsp; ✦ &nbsp; ✦</p>
+    <div class="continue-btn-wrap">
+      <a href="{{ url_for('pick_date') }}" class="btn btn-primary">
+        Plan the date &nbsp;→
+      </a>
+    </div>
+  </div>
+</div>
+<script>
+  /* petals */
+  const symbols = ['🌸','🌺','💕','✨','🌹','💫'];
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.fontSize = (12 + Math.random() * 12) + 'px';
+    container.appendChild(p);
+  }
+  /* confetti */
+  const colors = ['#c9788a','#e8a0b0','#c9a96e','#e2c896','#fff'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (2 + Math.random() * 3) + 's';
+    c.style.animationDelay = (Math.random() * 2) + 's';
+    document.body.appendChild(c);
+  }
+</script>
+</body>
+</html>

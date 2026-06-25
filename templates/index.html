@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Question for You 💌</title>
+  <meta name="description" content="A special question, just for you." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .main-question {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.3;
+      margin-bottom: 0.4rem;
+    }
+    .buttons-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .envelope {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: envelopeWobble 3s ease-in-out infinite;
+    }
+    @keyframes envelopeWobble {
+      0%, 100% { transform: rotate(-5deg) scale(1); }
+      50%       { transform: rotate(5deg) scale(1.05); }
+    }
+    /* No button — starts in the card, runs away smoothly when hovered */
+    #noBtn {
+      background: rgba(33, 24, 41, 0.9);
+      color: var(--rose-light);
+      border: 1.5px solid var(--rose);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.75rem 2.2rem;
+      border-radius: 100px;
+      cursor: default;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 100;
+      box-shadow: 0 8px 25px rgba(201, 120, 138, 0.35);
+      /* CSS transition only on left & top so it glides smoothly */
+      transition: left 0.18s cubic-bezier(0.25, 0.8, 0.25, 1),
+                  top  0.18s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    #noBtn:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: rgba(201, 120, 138, 0.15);
+      box-shadow: 0 8px 30px rgba(201, 120, 138, 0.5);
+    }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="petals-container" id="petals"></div>
+<div class="page-wrapper">
+  <div class="card">
+    <div class="card-top-accent"></div>
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <span class="envelope">💌</span>
+      <p class="ornament">✦ &nbsp; A Gentle Invitation &nbsp; ✦</p>
+    </div>
+    <h1 class="main-question shine-text" style="text-align:center;">
+      Will you go on a date with me?
+    </h1>
+    <p style="text-align:center; color:var(--text-muted); font-size:0.78rem; letter-spacing:0.12em; margin-top:0.6rem; font-style:italic;">
+      I promise it'll be worth your while ✨
+    </p>
+    <div class="divider">♡</div>
+    <div class="buttons-wrapper">
+      <a href="{{ url_for('accepted') }}" class="btn btn-primary" id="yesBtn">
+        <span>💐</span> Yes, of course!
+      </a>
+      <button id="noBtn">No, maybe not</button>
+    </div>
+  </div>
+</div>
+<script>
+  /* ─── Floating petals ─────────────────────────────────── */
+  const symbols  = ['🌸', '🌺', '✿', '❀', '💮', '🌷'];
+  const petalsCt = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left            = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (10 + Math.random() * 15) + 's';
+    p.style.animationDelay    = (Math.random() * 12) + 's';
+    p.style.fontSize          = (10 + Math.random() * 10) + 'px';
+    p.style.opacity           = (0.2 + Math.random() * 0.5);
+    petalsCt.appendChild(p);
+  }
+  /* ─── Runaway NO button — real-time cursor repulsion ── */
+  const noBtn  = document.getElementById('noBtn');
+  let btnX     = 0;   // current button top-left position
+  let btnY     = 0;
+  let attempts = 0;
+  let initialized = false;
+  const FLEE_RADIUS = 130;   // px — sensing distance
+  const FLEE_PUSH   = 180;   // px — max push distance per step
+  const msgs = [
+    'No, maybe not',
+    'Nope, not there either!',
+    'Still trying? 😏',
+    'I move fast 🏃',
+    "You can't catch me!",
+    'Are you sure? 😅',
+    'Just say yes already! 💕',
+    "I'll keep running...",
+    'Give up yet? 😄',
+    'Yes is right there →'
+  ];
+  function initNoBtn() {
+    if (initialized) return;
+    const rect = noBtn.getBoundingClientRect();
+    btnX = rect.left;
+    btnY = rect.top;
+    
+    // Set explicit size to prevent layout shifts
+    noBtn.style.width = rect.width + 'px';
+    noBtn.style.height = rect.height + 'px';
+    
+    // Move to body to escape parent transform containers (like the card entrance animation)
+    document.body.appendChild(noBtn);
+    
+    // Apply fixed positioning relative to viewport
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = btnX + 'px';
+    noBtn.style.top = btnY + 'px';
+    noBtn.style.bottom = 'auto';
+    noBtn.style.right = 'auto';
+    noBtn.style.margin = '0';
+    
+    initialized = true;
+  }
+  function applyPos() {
+    noBtn.style.left = btnX + 'px';
+    noBtn.style.top  = btnY + 'px';
+  }
+  /* Clamp so button never leaves the viewport */
+  function clamp() {
+    const bw = noBtn.offsetWidth  || 140;
+    const bh = noBtn.offsetHeight || 44;
+    const pad = 20;
+    btnX = Math.max(pad, Math.min(window.innerWidth  - bw - pad, btnX));
+    btnY = Math.max(pad, Math.min(window.innerHeight - bh - pad, btnY));
+  }
+  function randomPlace() {
+    if (!initialized) initNoBtn();
+    const bw = noBtn.offsetWidth  || 140;
+    const bh = noBtn.offsetHeight || 44;
+    const pad = 40;
+    btnX = pad + Math.random() * (window.innerWidth  - bw - pad * 2);
+    btnY = pad + Math.random() * (window.innerHeight - bh - pad * 2);
+    clamp();
+    applyPos();
+  }
+  /* ── Real-time repulsion on every mouse move ── */
+  document.addEventListener('mousemove', (e) => {
+    // If not initialized, check if we need to get its initial position
+    if (!initialized) {
+      const rect = noBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const distToCursor = Math.hypot(cx - e.clientX, cy - e.clientY);
+      if (distToCursor > FLEE_RADIUS + 50) {
+        return;
+      }
+      initNoBtn();
+    }
+    const bw = noBtn.offsetWidth  || 140;
+    const bh = noBtn.offsetHeight || 44;
+    // Centre of the button
+    const cx = btnX + bw / 2;
+    const cy = btnY + bh / 2;
+    // Vector from cursor → button centre
+    const dx = cx - e.clientX;
+    const dy = cy - e.clientY;
+    const dist = Math.hypot(dx, dy);
+    if (dist < FLEE_RADIUS && dist > 0) {
+      // Normalise and push the button away
+      const nx = dx / dist;
+      const ny = dy / dist;
+      // Stronger push when cursor is closer
+      const strength = FLEE_PUSH * Math.pow(1 - dist / FLEE_RADIUS, 1.5) + 50;
+      btnX += nx * strength;
+      btnY += ny * strength;
+      clamp();
+      applyPos();
+      // Update the funny message
+      attempts++;
+      noBtn.textContent = msgs[Math.min(Math.floor(attempts / 3), msgs.length - 1)];
+    }
+  });
+  /* Prevent any click */
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    randomPlace();
+  });
+  noBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('resize', () => {
+    if (initialized) {
+      clamp();
+      applyPos();
+    }
+  });
+</script>
+</body>
+</html>

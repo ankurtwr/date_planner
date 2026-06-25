@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pick a Day 📅</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .date-input-wrap {
+      position: relative;
+    }
+    .date-input-wrap input[type="date"] {
+      font-size: 1.1rem;
+      padding: 1.1rem 1.4rem;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+    .cute-note-box {
+      background: rgba(201, 120, 138, 0.06);
+      border: 1px solid rgba(201, 120, 138, 0.2);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      margin-top: 1.5rem;
+    }
+    .cute-note-box p {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.15rem;
+      color: var(--rose-light);
+      line-height: 1.6;
+    }
+    .cute-note-box span.note-icon {
+      font-size: 1.3rem;
+      margin-right: 0.4rem;
+    }
+    .calendar-icon-wrap {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="petals-container" id="petals"></div>
+<div class="page-wrapper">
+  <div class="card">
+    <div class="card-top-accent"></div>
+    <!-- Progress -->
+    <div class="progress-bar">
+      <div class="progress-dot active"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <div class="calendar-icon-wrap">📅</div>
+    <p class="page-subtitle">Step 1 of 4</p>
+    <h1 class="page-title shine-text">When shall we meet?</h1>
+    <div class="divider">choose a day</div>
+    <div class="form-group">
+      <label class="form-label" for="datePicker">Select the Date</label>
+      <div class="date-input-wrap">
+        <input type="date" id="datePicker" name="date" required />
+      </div>
+    </div>
+    <!-- Cute Note -->
+    <div class="cute-note-box fade-in">
+      <p>
+        <span class="note-icon">🌸</span>
+        Please make a little time for me — even just an evening is enough to mean the world.
+      </p>
+    </div>
+    <div style="margin-top:2rem; display:flex; gap:1rem; justify-content:flex-end;">
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">← Back</a>
+      <button class="btn btn-primary" id="nextBtn" disabled>
+        Next &nbsp;→
+      </button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Please pick a date first 🗓</div>
+<script>
+  /* petals */
+  const symbols = ['🌸','🌺','✿','💮'];
+  const pc = document.getElementById('petals');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (10 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.fontSize = (10 + Math.random() * 10) + 'px';
+    pc.appendChild(p);
+  }
+  const picker = document.getElementById('datePicker');
+  const nextBtn = document.getElementById('nextBtn');
+  const toast   = document.getElementById('toast');
+  // Set minimum date to today
+  const today = new Date().toISOString().split('T')[0];
+  picker.setAttribute('min', today);
+  picker.addEventListener('change', () => {
+    nextBtn.disabled = !picker.value;
+  });
+  nextBtn.addEventListener('click', async () => {
+    if (!picker.value) {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+      return;
+    }
+    await fetch('/api/save-date', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date: picker.value })
+    });
+    window.location.href = '/pick-time';
+  });
+</script>
+</body>
+</html>

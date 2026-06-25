@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pick a Time 🕰️</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin: 1.2rem 0;
+    }
+    .time-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 0.9rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .time-card:hover, .time-card.selected {
+      border-color: var(--rose);
+      background: var(--rose-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(201,120,138,0.18);
+    }
+    .time-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 7px; right: 10px;
+      font-size: 0.7rem;
+      color: var(--rose);
+      font-weight: 700;
+    }
+    .time-icon { font-size: 1.6rem; display: block; margin-bottom: 0.35rem; }
+    .time-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .time-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      font-style: italic;
+    }
+    .time-card.selected .time-label { color: var(--rose-light); }
+    .or-custom { margin-top: 1rem; }
+    .custom-time-wrap {
+      display: none;
+      margin-top: 0.8rem;
+    }
+    .custom-time-wrap.visible { display: block; }
+    .cute-note-box {
+      background: rgba(201,120,138,0.06);
+      border: 1px solid rgba(201,120,138,0.2);
+      border-radius: 14px;
+      padding: 1.1rem 1.3rem;
+      margin-top: 1.3rem;
+    }
+    .cute-note-box p {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.1rem;
+      color: var(--rose-light);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="petals-container" id="petals"></div>
+<div class="page-wrapper">
+  <div class="card">
+    <div class="card-top-accent"></div>
+    <!-- Progress -->
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <div style="text-align:center; font-size:2.2rem; margin-bottom:0.4rem;">🕰️</div>
+    <p class="page-subtitle">Step 2 of 4</p>
+    <h1 class="page-title shine-text">What time works best?</h1>
+    <div class="divider">pick a slot</div>
+    <div class="time-grid">
+      <div class="time-card" data-time="Morning (10 AM)" id="slot-morning">
+        <span class="time-icon">🌅</span>
+        <div class="time-label">Morning</div>
+        <div class="time-sub">Around 10 AM</div>
+      </div>
+      <div class="time-card" data-time="Afternoon (1 PM)" id="slot-afternoon">
+        <span class="time-icon">☀️</span>
+        <div class="time-label">Afternoon</div>
+        <div class="time-sub">Around 1 PM</div>
+      </div>
+      <div class="time-card" data-time="Evening (6 PM)" id="slot-evening">
+        <span class="time-icon">🌆</span>
+        <div class="time-label">Evening</div>
+        <div class="time-sub">Around 6 PM</div>
+      </div>
+      <div class="time-card" data-time="Night (8 PM)" id="slot-night">
+        <span class="time-icon">🌙</span>
+        <div class="time-label">Night</div>
+        <div class="time-sub">Around 8 PM</div>
+      </div>
+    </div>
+    <div class="or-custom">
+      <div class="divider" style="margin:0.5rem 0;">or a specific time</div>
+      <div class="form-group" style="margin-bottom:0;">
+        <input type="time" id="customTime" placeholder="-- : --"
+               style="text-align:center; font-size:1.1rem;"
+               oninput="handleCustomTime(this)" />
+      </div>
+    </div>
+    <!-- Cute Note -->
+    <div class="cute-note-box">
+      <p>🕯️ Please carve out a little pocket of time — just for us. I'll make every minute count.</p>
+    </div>
+    <div style="margin-top:2rem; display:flex; gap:1rem; justify-content:flex-end;">
+      <a href="{{ url_for('pick_date') }}" class="btn btn-ghost">← Back</a>
+      <button class="btn btn-primary" id="nextBtn" disabled>Next &nbsp;→</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Please choose a time first 🕐</div>
+<script>
+  /* petals */
+  const symbols = ['🌸','✨','💫','🌺'];
+  const pc = document.getElementById('petals');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (10 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.fontSize = (10 + Math.random() * 10) + 'px';
+    pc.appendChild(p);
+  }
+  let selectedTime = '';
+  const nextBtn = document.getElementById('nextBtn');
+  const toast   = document.getElementById('toast');
+  document.querySelectorAll('.time-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.time-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedTime = card.dataset.time;
+      document.getElementById('customTime').value = '';
+      nextBtn.disabled = false;
+    });
+  });
+  function handleCustomTime(input) {
+    if (input.value) {
+      document.querySelectorAll('.time-card').forEach(c => c.classList.remove('selected'));
+      // format: HH:MM → "4:30 PM"
+      const [h, m] = input.value.split(':').map(Number);
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const displayH = h % 12 || 12;
+      selectedTime = `${displayH}:${String(m).padStart(2,'0')} ${suffix}`;
+      nextBtn.disabled = false;
+    } else {
+      selectedTime = '';
+      nextBtn.disabled = true;
+    }
+  }
+  nextBtn.addEventListener('click', async () => {
+    if (!selectedTime) {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+      return;
+    }
+    await fetch('/api/save-time', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ time: selectedTime })
+    });
+    window.location.href = '/pick-venue';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Where shall we go? 🗺️</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .venue-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin: 1.2rem 0;
+    }
+    .venue-card {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem 0.8rem;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .venue-card:hover, .venue-card.selected {
+      border-color: var(--rose);
+      background: var(--rose-glow);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(201,120,138,0.2);
+    }
+    .venue-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 7px; right: 10px;
+      font-size: 0.7rem;
+      color: var(--rose);
+      font-weight: 700;
+    }
+    .venue-icon { font-size: 2rem; display: block; margin-bottom: 0.45rem; }
+    .venue-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .venue-card.selected .venue-label { color: var(--rose-light); }
+    .custom-venue-wrap {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s ease;
+    }
+    .custom-venue-wrap.visible {
+      max-height: 100px;
+    }
+    .custom-venue-wrap input {
+      margin-top: 0.8rem;
+    }
+    .surprise-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, rgba(201,169,110,0.15), rgba(201,169,110,0.05));
+      border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 100px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="petals-container" id="petals"></div>
+<div class="page-wrapper">
+  <div class="card">
+    <div class="card-top-accent"></div>
+    <!-- Progress -->
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot"></div>
+    </div>
+    <div style="text-align:center; font-size:2.2rem; margin-bottom:0.4rem;">🗺️</div>
+    <p class="page-subtitle">Step 3 of 4</p>
+    <h1 class="page-title shine-text">Where shall we go?</h1>
+    <div class="divider">choose a vibe</div>
+    <div class="venue-grid">
+      <div class="venue-card" data-venue="Cafe" id="v-cafe">
+        <span class="venue-icon">☕</span>
+        <div class="venue-label">Café</div>
+      </div>
+      <div class="venue-card" data-venue="Scenic Ride" id="v-ride">
+        <span class="venue-icon">🏍️</span>
+        <div class="venue-label">Ride</div>
+      </div>
+      <div class="venue-card" data-venue="Restaurant" id="v-restaurant">
+        <span class="venue-icon">🍽️</span>
+        <div class="venue-label">Dinner</div>
+      </div>
+      <div class="venue-card" data-venue="Rooftop" id="v-rooftop">
+        <span class="venue-icon">🌇</span>
+        <div class="venue-label">Rooftop</div>
+      </div>
+      <div class="venue-card" data-venue="Picnic" id="v-picnic">
+        <span class="venue-icon">🧺</span>
+        <div class="venue-label">Picnic</div>
+      </div>
+      <div class="venue-card" data-venue="Surprise" id="v-surprise">
+        <span class="venue-icon">🎁</span>
+        <div class="venue-label">Surprise</div>
+      </div>
+    </div>
+    <!-- Custom venue -->
+    <div class="custom-venue-wrap" id="customWrap">
+      <input type="text" id="customVenue" placeholder="Tell me where... ✨" maxlength="100" />
+    </div>
+    <!-- Anywhere badge -->
+    <div style="text-align:center; margin-top:0.5rem;">
+      <span class="surprise-badge">✨ Or just anywhere with you is perfect</span>
+    </div>
+    <div style="margin-top:1.8rem; display:flex; gap:1rem; justify-content:flex-end;">
+      <a href="{{ url_for('pick_time') }}" class="btn btn-ghost">← Back</a>
+      <button class="btn btn-primary" id="nextBtn" disabled>Next &nbsp;→</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Please choose a venue 📍</div>
+<script>
+  /* petals */
+  const symbols = ['🌸','🏮','✨','🌺','💫'];
+  const pc = document.getElementById('petals');
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (10 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.fontSize = (10 + Math.random() * 10) + 'px';
+    pc.appendChild(p);
+  }
+  let selectedVenue = '';
+  const nextBtn      = document.getElementById('nextBtn');
+  const toast        = document.getElementById('toast');
+  const customWrap   = document.getElementById('customWrap');
+  const customVenue  = document.getElementById('customVenue');
+  document.querySelectorAll('.venue-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.venue-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedVenue = card.dataset.venue;
+      nextBtn.disabled = false;
+      if (selectedVenue === 'Surprise') {
+        customWrap.classList.add('visible');
+        customVenue.placeholder = 'The surprise location... 🎁';
+      } else {
+        customWrap.classList.remove('visible');
+        customVenue.value = '';
+      }
+    });
+  });
+  nextBtn.addEventListener('click', async () => {
+    if (!selectedVenue) {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+      return;
+    }
+    await fetch('/api/save-venue', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        venue: selectedVenue,
+        custom_venue: customVenue.value.trim()
+      })
+    });
+    window.location.href = '/summary';
+  });
+</script>
+</body>
+</html>

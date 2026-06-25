@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Date Plan 💌</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .summary-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .summary-header .big-icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: 0.5rem;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+    @keyframes floatIcon {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    .summary-table {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 1rem 0 1.5rem;
+    }
+    .summary-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.3rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-row:hover { background: rgba(201,120,138,0.05); }
+    .summary-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+      width: 2.2rem;
+      text-align: center;
+    }
+    .summary-content {}
+    .summary-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+    .summary-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--text-primary);
+    }
+    /* Note section */
+    .note-section {
+      background: linear-gradient(135deg, rgba(201,169,110,0.08), rgba(201,169,110,0.03));
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 16px;
+      padding: 1.4rem 1.5rem;
+      position: relative;
+    }
+    .note-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+    }
+    .note-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.3rem;
+      color: var(--gold);
+    }
+    .note-pen-btn {
+      background: none;
+      border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 100px;
+      padding: 0.25rem 0.8rem;
+      color: var(--gold);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+    .note-pen-btn:hover {
+      background: rgba(201,169,110,0.1);
+    }
+    .note-display {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.08rem;
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      white-space: pre-wrap;
+      min-height: 60px;
+    }
+    .note-display.empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-style: normal;
+      font-family: 'Montserrat', sans-serif;
+    }
+    .note-edit-area {
+      display: none;
+    }
+    .note-edit-area.visible {
+      display: block;
+    }
+    .note-edit-area textarea {
+      margin-top: 0.5rem;
+      min-height: 100px;
+      background: rgba(201,169,110,0.05);
+      border-color: rgba(201,169,110,0.25);
+    }
+    .note-edit-area textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.15);
+    }
+    .note-save-btn {
+      margin-top: 0.7rem;
+      background: linear-gradient(135deg, var(--gold), #a07c3f);
+      color: #1a1000;
+      border: none;
+      border-radius: 100px;
+      padding: 0.55rem 1.6rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      transition: var(--transition);
+    }
+    .note-save-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(201,169,110,0.3);
+    }
+    /* Admin tag */
+    .admin-only {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(201,169,110,0.12);
+      border-radius: 100px;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .action-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    /* Fireworks */
+    .firework {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      font-size: 1.5rem;
+      animation: fireworkPop 1.5s ease-out forwards;
+    }
+    @keyframes fireworkPop {
+      0%   { opacity: 1; transform: scale(0) translateY(0); }
+      60%  { opacity: 1; transform: scale(1.4) translateY(-30px); }
+      100% { opacity: 0; transform: scale(0.8) translateY(-60px); }
+    }
+    /* Confetti */
+    .confetti-piece {
+      position: fixed;
+      width: 7px; height: 7px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 0;
+      animation: confettiFall linear forwards;
+      opacity: 0;
+    }
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(100vh) rotate(720deg); }
+    }
+  </style>
+</head>
+<body>
+<div class="starfield"></div>
+<div class="petals-container" id="petals"></div>
+<div class="page-wrapper">
+  <div class="card">
+    <div class="card-top-accent"></div>
+    <!-- Progress -->
+    <div class="progress-bar">
+      <div class="progress-dot done"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot done"></div>
+      <div class="progress-line"></div>
+      <div class="progress-dot active"></div>
+    </div>
+    <!-- Header -->
+    <div class="summary-header">
+      <span class="big-icon">💌</span>
+      <p class="page-subtitle">Step 4 of 4 — It's Official</p>
+      <h1 class="page-title shine-text">Our Date Plan</h1>
+      <p style="color:var(--text-muted); font-size:0.78rem; font-style:italic; margin-top:0.3rem;">
+        Every detail, just for you ✨
+      </p>
+    </div>
+    <!-- Summary Table -->
+    <div class="summary-table">
+      <div class="summary-row">
+        <span class="summary-icon">📅</span>
+        <div class="summary-content">
+          <div class="summary-label">Date</div>
+          <div class="summary-value" id="sumDate">{{ date }}</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <span class="summary-icon">🕰️</span>
+        <div class="summary-content">
+          <div class="summary-label">Time</div>
+          <div class="summary-value" id="sumTime">{{ time }}</div>
+        </div>
+      </div>
+      <div class="summary-row">
+        <span class="summary-icon">📍</span>
+        <div class="summary-content">
+          <div class="summary-label">Where</div>
+          <div class="summary-value" id="sumVenue">
+            {{ venue }}{% if custom_venue %} — {{ custom_venue }}{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Note Section -->
+    <div class="note-section">
+      <div class="note-header">
+        <span class="note-title">💛 A Note for Him</span>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <span class="admin-only">🔒 private</span>
+          <button class="note-pen-btn" id="editNoteBtn" onclick="toggleEdit()">✏️ Edit</button>
+        </div>
+      </div>
+      <!-- Display -->
+      <div class="note-display {% if not cute_note %}empty{% endif %}" id="noteDisplay">
+        {% if cute_note %}
+          {{ cute_note }}
+        {% else %}
+          No note yet — add something from your heart ✨
+        {% endif %}
+      </div>
+      <!-- Edit area -->
+      <div class="note-edit-area" id="noteEditArea">
+        <textarea id="noteTextarea" placeholder="Write something sweet... 💌"
+          maxlength="500">{{ cute_note or '' }}</textarea>
+        <button class="note-save-btn" onclick="saveNote()">Save Note 💛</button>
+      </div>
+    </div>
+    <!-- Action buttons -->
+    <div class="action-btns">
+      <a href="{{ url_for('pick_date') }}" class="btn btn-ghost">✦ Plan Another</a>
+      <button class="btn btn-primary" onclick="celebrate()">
+        💕 It's a Date!
+      </button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Note saved! 💛</div>
+<script>
+  /* ─── Data ────────────────────────────────── */
+  let planId = {{ plan.id if plan else 'null' }};
+  /* ─── On load: save plan to DB (only once per session) ── */
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (!planId) {
+      const res = await fetch('/api/save-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cute_note: document.getElementById('noteTextarea').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (data.plan_id) planId = data.plan_id;
+    }
+    // Format the date nicely
+    const rawDate = '{{ date }}';
+    if (rawDate) {
+      const d = new Date(rawDate + 'T00:00:00');
+      const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+      document.getElementById('sumDate').textContent = d.toLocaleDateString('en-IN', opts);
+    }
+  });
+  /* ─── Petals ─────────────────────────────── */
+  const symbols = ['🌸','🌺','💕','✨','🌹','💫','🌷'];
+  const pc = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    p.style.fontSize = (10 + Math.random() * 14) + 'px';
+    pc.appendChild(p);
+  }
+  /* ─── Note edit toggle ───────────────────── */
+  function toggleEdit() {
+    const area    = document.getElementById('noteEditArea');
+    const display = document.getElementById('noteDisplay');
+    const btn     = document.getElementById('editNoteBtn');
+    const isOpen  = area.classList.contains('visible');
+    if (isOpen) {
+      area.classList.remove('visible');
+      btn.textContent = '✏️ Edit';
+      display.style.display = 'block';
+    } else {
+      area.classList.add('visible');
+      btn.textContent = '✕ Close';
+      display.style.display = 'none';
+      document.getElementById('noteTextarea').focus();
+    }
+  }
+  async function saveNote() {
+    const note = document.getElementById('noteTextarea').value.trim();
+    const display = document.getElementById('noteDisplay');
+    const res = await fetch('/api/update-note', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan_id: planId, cute_note: note })
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      display.textContent = note || 'No note yet — add something from your heart ✨';
+      display.classList.toggle('empty', !note);
+      toggleEdit();
+      showToast('Note saved! 💛');
+    } else {
+      showToast('Something went wrong 😔');
+    }
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  /* ─── Celebrate ──────────────────────────── */
+  function celebrate() {
+    const fireworks = ['🎆','🎇','✨','💫','🌟','💕','❤️','🌹'];
+    for (let i = 0; i < 20; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'firework';
+        el.textContent = fireworks[Math.floor(Math.random() * fireworks.length)];
+        el.style.left = (10 + Math.random() * 80) + 'vw';
+        el.style.top  = (10 + Math.random() * 70) + 'vh';
+        el.style.animationDelay = (Math.random() * 0.5) + 's';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+      }, i * 80);
+    }
+    const colors = ['#c9788a','#e8a0b0','#c9a96e','#e2c896','#fff8f0'];
+    for (let i = 0; i < 80; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (2 + Math.random() * 3) + 's';
+      c.style.animationDelay   = (Math.random() * 1.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 6000);
+    }
+  }
+</script>
+</body>
+</html>
